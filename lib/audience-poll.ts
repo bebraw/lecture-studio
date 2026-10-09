@@ -184,35 +184,42 @@ export class AudiencePoll {
   }
   async prepare() {
     if (!this.origin || !this.token) return;
-    const response = await this.fetcher(
-      this.origin + "/presenter/rooms/" + this.room + "/prepare",
-      {
-        method: "POST",
-        redirect: "error",
-        signal: AbortSignal.timeout(10000),
-        headers: {
-          authorization: "Bearer " + this.token,
-          "content-type": "application/json",
+    try {
+      const response = await this.fetcher(
+        this.origin + "/presenter/rooms/" + this.room + "/prepare",
+        {
+          method: "POST",
+          redirect: "error",
+          signal: AbortSignal.timeout(10000),
+          headers: {
+            authorization: "Bearer " + this.token,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(this.config),
         },
-        body: JSON.stringify(this.config),
-      },
-    );
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(
-        response.status === 409
-          ? "Poll " +
-              this.room +
-              " conflicts with an open room or existing votes. Close voting and use a new room ID for a revised question. Existing votes were preserved."
-          : "Could not prepare poll " +
-              this.room +
-              " (" +
-              response.status +
-              "). Check the audience service and reload.",
       );
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error(
+          response.status === 409
+            ? "Poll " +
+                this.room +
+                " conflicts with an open room or existing votes. Close voting and use a new room ID for a revised question. Existing votes were preserved."
+            : "Could not prepare poll " +
+                this.room +
+                " (" +
+                response.status +
+                "). Check the audience service and reload.",
+        );
+      }
+      await response.body?.cancel();
+      this.snapshot = await this.request();
+      this.error = "";
+    } catch (caught) {
+      const error = asError(caught);
+      this.error = error.message;
+      throw error;
     }
-    await response.body?.cancel();
-    this.snapshot = await this.request();
   }
   async request(
     operation?: string,

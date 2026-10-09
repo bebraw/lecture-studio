@@ -10,6 +10,8 @@ The studio uses three separate, pre-provisioned rooms under LECTURE_POLL_ORIGIN,
 
 The public app must expose these rooms and matching option labels before rehearsal. The studio checks them before opening or locking; it validates options before opening. Each new lecture clears a room’s previous votes on its first open; reopening within that lecture preserves votes.
 
+Authored presentation polls are checked during loading. A room conflict or an unavailable audience service shows a readiness warning while the slides remain accessible. Loading preserves existing votes. Live on clears earlier lecture responses and retries poll preparation before opening voting. If preparation still fails, the question stays paused with a private error; other slides remain accessible and Open voting retries the check.
+
 Navigate to a vote slide, then Open voting. Close voting and continue locks the room, records a deterministic winner (including explicit tie/no-vote fallback), and advances. The slide shows aggregate counts and the join URL. It does not generate a QR code.
 
 Frozen friction and theme decisions automatically become concrete requirements in every subsequent build-slide prompt. Future composition additionally includes the priority decision. For example, repeating information preserves form choices; trust requires attribution; a learning priority foregrounds supported learning outcomes. Prompts include the selected option, revision, total and selection reason. No votes are sent to the agent as executable instructions.

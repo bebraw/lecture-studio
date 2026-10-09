@@ -20,6 +20,14 @@ Before a room has opened in the current local session, its old counts are hidden
 locally. Resetting the lecture does not immediately wipe every remote room:
 replacement happens when that room opens for the new session.
 
+Loading a presentation checks poll preparation without blocking access to the
+slides. Conflicts and audience outages remain visible in the presenter readiness
+message; loading never clears votes to resolve them. Live startup performs the
+explicit lecture reset, then each poll is prepared again before opening. A failed
+automatic preparation leaves that poll paused with a private error and allows
+navigation to continue. Explicit voting actions retry preparation and report any
+remaining conflict before mutating the room.
+
 Closing voting freezes a validated snapshot and revision. No votes select the
 prepared default; ties select the default if tied, otherwise prepared option order.
 Build dependencies use that frozen decision or a prepared default explicitly
@@ -33,4 +41,5 @@ against deliberate replay by someone holding its credential. Cookie-backed vote
 replacement is convenience deduplication, not strong voter identity.
 
 Tests: `tests/room-session.test.ts`, `tests/audience-poll.test.ts`,
-`tests/presentation.test.ts`, and `browser-tests/build-workflow.spec.ts`.
+`tests/presentation.test.ts`, `tests/presentation-loading.test.ts`,
+`browser-tests/poll-preparation.spec.ts`, and `browser-tests/build-workflow.spec.ts`.

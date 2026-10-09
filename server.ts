@@ -201,6 +201,13 @@ export function createStudio({
       await poll.act("lock");
     if (!selected || selected.frozen || selected.snapshot?.status === "open")
       return;
+    try {
+      // Live startup resets the previous lecture after the private load check.
+      // Retry preparation here; a failed poll must not block slide navigation.
+      await selected.prepare();
+    } catch {
+      return;
+    }
     await selected.act("open");
   };
   const teachingRecords = new Set<string>();
@@ -940,9 +947,9 @@ export function createStudio({
               }
               if (next) {
                 const ready = await checkAudience();
-                if (poll.origin && poll.token) {
-                  if (!ready) throw new Error(audienceReadiness);
+                if (poll.origin && poll.token && ready) {
                   const prepared = new Set<string>();
+                  const warnings: string[] = [];
                   for (const step of next.definition.steps.filter(
                     (step) => step.type === "poll",
                   )) {
@@ -954,11 +961,21 @@ export function createStudio({
                       fetcher: poll.fetcher,
                     });
                     candidate.configure(step.poll);
-                    await candidate.prepare();
+                    try {
+                      await candidate.prepare();
+                    } catch (caught) {
+                      warnings.push(asError(caught).message);
+                    }
                     prepared.add(step.room!);
                   }
                   audienceReadiness +=
-                    " · " + prepared.size + " polls prepared";
+                    " · " +
+                    (prepared.size - warnings.length) +
+                    " polls prepared";
+                  if (warnings.length)
+                    audienceReadiness +=
+                      " · Presentation loaded; poll preparation will retry when voting opens. " +
+                      warnings.join(" ");
                 }
               }
               poll.reset();
@@ -1053,6 +1070,11 @@ export function createStudio({
                   )
                 )
                   throw new Error("Close the current vote first");
+                if (
+                  op === "poll-open" ||
+                  !graphPoll.openedRooms.has(graphPoll.room)
+                )
+                  await graphPoll.prepare();
                 await graphPoll.act(
                   op === "poll-open"
                     ? "open"

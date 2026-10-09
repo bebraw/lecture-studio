@@ -105,7 +105,7 @@ test("Obsidian polls prepare new rooms and protect votes from changed definition
   ).toBe(200);
 });
 
-test("loading a presentation prepares authored polls and reloads only on demand", async ({
+test("loading survives an earlier vote, retries on Live, and reloads only on demand", async ({
   audience,
   page,
 }) => {
@@ -151,16 +151,42 @@ test("loading a presentation prepares authored polls and reloads only on demand"
   });
   const { stop, address } = await fixture({ library, poll });
   try {
+    await audience.admin("/presenter/rooms/obsidian-prediction/prepare", {
+      ...definition.steps[0]!.poll,
+      question: "Earlier lecture question?",
+    });
+    await audience.admin("/presenter/rooms/obsidian-prediction/open");
+    const roomUrl = new URL("/rooms/obsidian-prediction", audience.url);
+    const snapshotUrl = new URL("/api/rooms/obsidian-prediction", audience.url);
+    await page.goto(roomUrl.href);
+    await page.getByLabel("Yes", { exact: true }).check();
+    await page.getByRole("button", { name: /vote/i }).click();
+    const earlier: unknown = await fetch(snapshotUrl).then((r) => r.json());
+    expect(earlier).toMatchObject({ status: "open", totalVotes: 1 });
+
     await page.goto(address.deskUrl);
     await page.locator("#presentation-name").click();
     await page.locator("#presentation-load").click();
     await expect(page.locator("#audience-readiness")).toContainText(
-      "1 polls prepared",
+      "Presentation loaded; poll preparation will retry",
     );
-    const roomUrl = new URL("/rooms/obsidian-prediction", audience.url);
+    await expect(page.locator("#graph-title")).toHaveText("Prediction");
+    expect(await fetch(snapshotUrl).then((r) => r.json())).toEqual(earlier);
+    expect(await fetch(roomUrl).then((r) => r.text())).toContain(
+      "Earlier lecture question?",
+    );
+
+    await page.locator("#live-toggle").click();
+    await expect(page.locator("#poll-monitor")).toContainText("Voting open");
+    expect(await fetch(snapshotUrl).then((r) => r.json())).toMatchObject({
+      status: "open",
+      totalVotes: 0,
+    });
     expect(await fetch(roomUrl).then((r) => r.text())).toContain(
       "Before the example?",
     );
+    await page.locator("#live-toggle").click();
+    await expect(page.locator("#live-toggle")).toHaveText("Live off");
     definition.steps[0]!.poll.question = "Revised prediction?";
     expect(await fetch(roomUrl).then((r) => r.text())).not.toContain(
       "Revised prediction?",
