@@ -40,7 +40,7 @@
     "test:a11y": "npm run build && playwright test browser-tests/accessibility.spec.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modelcontextprotocol/sdk": "1.32.1",
     "markdown-it": "15.0.1",
     "mermaid": "11.17.2",
     "parse5": "8.0.1",
