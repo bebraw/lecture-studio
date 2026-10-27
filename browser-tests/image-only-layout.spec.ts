@@ -119,6 +119,9 @@ test("image-only stage and preview fill the canvas, retain titles and notes, and
     await desk.locator("#presentation-load").click();
     await desk.locator("#live-toggle").click();
     await stage.goto(local.address.stageUrl);
+    await stage.addStyleTag({
+      content: await readFile("audience/audience.css", "utf8"),
+    });
     const preview = desk.frameLocator("#current-stage > iframe");
     const deck = parsePresentation(sections(markdown));
     for (const step of deck.steps) {
@@ -135,17 +138,25 @@ test("image-only stage and preview fill the canvas, retain titles and notes, and
         ).toBeVisible();
         await expect(desk.locator("#graph-notes")).toHaveText(step.notes!);
         await expectFullCanvas(preview.locator(".stage"), 1920, 1080);
-        for (const size of [
-          { width: 1920, height: 1080 },
-          { width: 1280, height: 720 },
-          { width: 1440, height: 1080 },
-        ]) {
-          await stage.setViewportSize(size);
-          await expectFullCanvas(
-            stage.locator(".stage"),
-            size.width,
-            size.height,
-          );
+        for (const audience of [false, true]) {
+          await stage
+            .locator("body")
+            .evaluate(
+              (body, audience) => body.classList.toggle("audience", audience),
+              audience,
+            );
+          for (const size of [
+            { width: 1920, height: 1080 },
+            { width: 1280, height: 720 },
+            { width: 1440, height: 1080 },
+          ]) {
+            await stage.setViewportSize(size);
+            await expectFullCanvas(
+              stage.locator(".stage"),
+              size.width,
+              size.height,
+            );
+          }
         }
         await stage.screenshot({ path: testInfo.outputPath(step.id + ".png") });
       } else {
