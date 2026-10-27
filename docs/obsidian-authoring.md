@@ -125,6 +125,7 @@ not additional type names. Selecting a slide never starts generation.
 | ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `id`                | string, required             | Unique stable ID: 1–60 lowercase letters, digits or hyphens.                                                           |
 | `type`              | string                       | One of the five types above; defaults to `material`.                                                                   |
+| `layout`            | `image-only`                 | Optional full-canvas image layout; hides visible slide chrome on stage, previews and both PDF exports.                 |
 | `chapter`           | string                       | Outline/reading-copy grouping, up to 100 characters.                                                                   |
 | `source`            | string                       | Reference/attribution text or URL, up to 500 characters.                                                               |
 | `next`              | slide ID                     | Next target for narrative navigation; defaults to the following slide. Omit on the final slide.                        |
@@ -151,6 +152,13 @@ Each poll-option instruction is at most 2,000 characters.
 `next`/`related` support narrative navigation; the outline still lists slides in
 note order. When reordering slides exported from Studio, update explicit `next`
 links too, or remove them to use the new document order.
+
+For a screenshot slide, set `layout: image-only` and put a single Markdown image
+in the body. The image fills the available canvas as large as its proportions
+allow, without cropping or stretching. The visible title, header, logo, footer,
+slide number and progress bar are hidden. The title still names the slide for
+accessibility and navigation; speaker notes remain private and editable. Omit
+`layout` to keep the ordinary slide composition.
 
 ## Poll and dependent build
 

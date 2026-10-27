@@ -18,6 +18,12 @@ The default aspect ratio is 16:9. Set `pdf.aspectRatio: '4:3'` in the Presentati
 metadata, or override it with `--aspect`. Output filenames are explicit; an
 existing PDF is replaced only after a complete successful export.
 
+For a screenshot without slide chrome, add `layout: image-only` to that slide's
+metadata and use a single Markdown image as its body. Both PDF modes give the
+image the full canvas and preserve its proportions without cropping. The title
+remains available for navigation and accessibility in Studio, and speaker notes
+are preserved in the source. Slides without `layout` keep their existing layout.
+
 Local images, logos and QR assets are embedded. Remote images must be downloaded
 and referenced with `./` paths. Assets must stay within the presentation folder,
 including symlinks. Missing or undecodable images, failed diagrams, and content

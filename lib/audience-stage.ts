@@ -21,6 +21,7 @@ export function audienceStage(state: AudiencePublication): AudiencePublication {
     "build",
     "slidePosition",
     "slideType",
+    "layout",
     "projectionKind",
     "pollId",
   ] as const) {

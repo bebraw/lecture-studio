@@ -8,6 +8,7 @@ import type { Stage, FeedbackSnapshot, Note } from "./models.ts";
 const text = v.string();
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const optionalText = v.exactOptional(text);
+const slideLayout = v.exactOptional(v.picklist(["image-only"]));
 const strings = v.array(text);
 const stringMap = v.record(text, text);
 export const webDemoSchema = v.object({ id: text, url: text, state: text });
@@ -40,6 +41,7 @@ const buildSchema = v.object({
   outcome: v.exactOptional(v.nullable(text)),
 });
 export const stageSchema = v.object({
+  layout: slideLayout,
   reveal: v.exactOptional(revealStateSchema),
   identity: v.exactOptional(identitySchema),
   webDemo: v.exactOptional(webDemoSchema),
@@ -123,6 +125,7 @@ const pollSchema = v.object({
   joinUrl: text,
 });
 export const stepSchema = v.object({
+  layout: slideLayout,
   durationSeconds: v.exactOptional(durationSchema),
   publication: v.exactOptional(publicationSchema),
   reveals: v.exactOptional(revealDefinitionSchema),

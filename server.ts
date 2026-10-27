@@ -322,6 +322,7 @@ export function createStudio({
       theme: presentation.definition.theme,
       slidePosition: presentation.position(),
       slideType: s.type,
+      ...(s.layout ? { layout: s.layout } : {}),
       ...(presentation.reveal() ? { reveal: presentation.reveal()! } : {}),
     };
     blank = false;

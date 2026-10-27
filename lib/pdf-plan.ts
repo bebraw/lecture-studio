@@ -59,6 +59,7 @@ export function pdfSlides(
         source: step.source || "",
         act: step.chapter || "",
         slideType: step.type,
+        ...(step.layout ? { layout: step.layout } : {}),
         theme: deck.theme,
         ...(presentationIdentity(deck, step)
           ? { identity: presentationIdentity(deck, step)! }

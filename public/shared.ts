@@ -117,6 +117,10 @@ const surfaces = new WeakMap<
   { html: string; first: Element | null }
 >();
 export function renderSurface(host: HTMLElement, stage: Partial<Stage>) {
+  host.dataset.layout = stage.layout || "";
+  if (stage.layout === "image-only")
+    host.setAttribute("aria-label", stage.title || "");
+  else host.removeAttribute("aria-label");
   const sameDemo =
     stage.webDemo &&
     host.querySelector<HTMLIFrameElement>(".web-demo-frame")?.dataset.demoId ===
@@ -145,6 +149,8 @@ const diagrams: Record<string, string> = {
     '<div class="diagram context"><div><span class="diagram-number">STAYS WITH YOU</span><h3>Personal context</h3><p>Private notes<br>Identity<br>Unshared preferences</p></div><div class="boundary"><span>EXPLICIT<br>SELECTION →</span></div><div><span class="diagram-number">CROSSES THE BOUNDARY</span><h3>Model input</h3><p>Reviewed facts<br>Aggregate choices<br>Allowed actions</p></div><footer>A context receipt makes the boundary inspectable.</footer></div>',
 };
 export function surface(stage: Partial<Stage>, previewPosition = false) {
+  if (stage.layout === "image-only")
+    return '<div class="stage-copy">' + (stage.html || "") + "</div>";
   const position = stage.slidePosition;
   const footer =
     previewPosition && position

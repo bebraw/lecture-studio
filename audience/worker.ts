@@ -225,6 +225,7 @@ export default {
           "build",
           "slidePosition",
           "slideType",
+          "layout",
           "projectionKind",
           "pollId",
           "webDemo",

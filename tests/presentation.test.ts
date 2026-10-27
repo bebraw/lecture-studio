@@ -232,6 +232,8 @@ test("presentation validation rejects missing IDs and malformed graph fields", (
     { related: ["missing"] },
     { uses: {} },
     { allowRemoteImages: "true" },
+    { layout: "unknown" },
+    { layout: false },
   ])
     invalid.push({ ...deck, steps: [{ ...step, ...change }] });
   for (const input of invalid)

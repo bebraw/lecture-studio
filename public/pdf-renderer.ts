@@ -47,7 +47,10 @@ window.renderPdf = async (slides: PdfSlide[]) => {
     // Inspect reserved hidden reveal geometry as well as currently visible content.
     const canvas = root.getBoundingClientRect();
     const main = content.getBoundingClientRect();
-    const footer = root.querySelector("footer")!.getBoundingClientRect();
+    const footer = root.querySelector("footer")!;
+    const contentBottom = footer.getClientRects().length
+      ? Math.min(main.bottom, footer.getBoundingClientRect().top)
+      : main.bottom;
     for (const element of [root, ...root.querySelectorAll<HTMLElement>("*")]) {
       if (element.closest("svg")) continue;
       const box = element.getBoundingClientRect();
@@ -68,8 +71,7 @@ window.renderPdf = async (slides: PdfSlide[]) => {
       if (
         content.contains(element) &&
         element !== content &&
-        (box.top < main.top - 1 ||
-          box.bottom > Math.min(main.bottom, footer.top) + 1)
+        (box.top < main.top - 1 || box.bottom > contentBottom + 1)
       )
         throw new Error(
           `Slide ${slide.id}: content overlaps the header or footer. Shorten the content.`,

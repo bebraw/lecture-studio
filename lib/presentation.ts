@@ -506,6 +506,7 @@ export class PresentationSession {
       ...(this.reveal() ? { reveal: this.reveal()! } : {}),
       theme: this.definition.theme,
       preview: {
+        ...(this.step().layout ? { layout: this.step().layout! } : {}),
         ...(this.reveal() ? { reveal: this.reveal()! } : {}),
         ...(presentationIdentity(this.definition, this.step())
           ? { identity: presentationIdentity(this.definition, this.step())! }

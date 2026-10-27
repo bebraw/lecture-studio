@@ -76,6 +76,7 @@ test("audience projection preserves only published fields and clones nested stat
     version: 7,
     slidePosition: { number: 7, total: 78, progress: 0.08 },
     slideType: "material",
+    layout: "image-only" as const,
     theme: { text: "#123456" },
     blank: false,
     build: { status: "ready" },
