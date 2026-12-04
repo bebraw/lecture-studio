@@ -21,13 +21,15 @@ export function audienceStage(state: AudiencePublication): AudiencePublication {
     "build",
     "slidePosition",
     "slideType",
-    "layout",
     "projectionKind",
     "pollId",
   ] as const) {
     if (state[key] !== undefined)
       Object.assign(result, { [key]: structuredClone(state[key]) });
   }
+  // The split panel is a projector composition. Keep audience text in reading
+  // order, including on deployed viewers that only understand image-only.
+  if (state.layout === "image-only") result.layout = state.layout;
   if (
     state.webDemo &&
     state.live === true &&
