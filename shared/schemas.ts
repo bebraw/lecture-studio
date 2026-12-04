@@ -8,7 +8,7 @@ import type { Stage, FeedbackSnapshot, Note } from "./models.ts";
 const text = v.string();
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const optionalText = v.exactOptional(text);
-const slideLayout = v.exactOptional(v.picklist(["image-only"]));
+const slideLayout = v.exactOptional(v.picklist(["image-only", "split-title"]));
 const strings = v.array(text);
 const stringMap = v.record(text, text);
 export const webDemoSchema = v.object({ id: text, url: text, state: text });

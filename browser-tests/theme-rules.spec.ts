@@ -204,3 +204,30 @@ test("both PDF modes preserve independent rule settings across title, image, tab
     });
   }
 });
+
+test("split titles share the top baseline with their copy and release the columns on the next slide", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.setContent(
+    `<body class="stage"><main id="stage-content" class="stage-surface" data-layout="split-title"><h1>What changes?</h1><div class="stage-copy"><p>Compare the two systems.</p></div></main></body>`,
+  );
+  await page.addStyleTag({
+    content: (await readFile("public/style.css", "utf8")).replace(
+      /^@import[^;]+;/gm,
+      "",
+    ),
+  });
+  const heading = page.locator("h1"),
+    copy = page.locator(".stage-copy");
+  const titleBox = (await heading.boundingBox())!,
+    bodyBox = (await copy.boundingBox())!;
+  expect(bodyBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+  expect(bodyBox.y).toBeCloseTo(titleBox.y, 0);
+  await page
+    .locator("main")
+    .evaluate((el) => el.removeAttribute("data-layout"));
+  expect((await copy.boundingBox())!.x).toEqual(
+    (await heading.boundingBox())!.x,
+  );
+});
