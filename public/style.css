@@ -2923,3 +2923,64 @@ blockquote {
   margin: 0;
   object-fit: contain;
 }
+
+/* One grid for the projector, iframe preview and fixed-canvas PDF. */
+.stage:has(> .stage-surface[data-layout="split-title"]) {
+  --split-edge: 34vw;
+  --split-gutter: 4.5vw;
+  padding: 5vh var(--split-gutter) 3.5vh;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--split-edge),
+    var(--paper) var(--split-edge)
+  );
+}
+.stage > #stage-content[data-layout="split-title"] {
+  display: grid;
+  grid-template-columns:
+    minmax(0, calc(var(--split-edge) - 2 * var(--split-gutter)))
+    minmax(0, 1fr);
+  column-gap: calc(2 * var(--split-gutter));
+  align-content: start;
+  align-items: start;
+  padding: 8vh 0 2vh;
+}
+.stage > #stage-content[data-layout="split-title"] > h1 {
+  margin: 0;
+  color: var(--paper);
+  font: 500 calc(var(--slide-unit) * 3.5)/1.14 var(--heading-font);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.stage > #stage-content[data-layout="split-title"] > .stage-copy {
+  min-width: 0;
+  padding-top: 1.8vh;
+  border-top: 0.3vh solid var(--accent);
+  font-family: var(--body-font);
+}
+.stage > #stage-content[data-layout="split-title"] .stage-copy > p:last-child {
+  position: static;
+  font-size: inherit;
+}
+.stage:has(> .stage-surface[data-layout="split-title"]) > header,
+.stage:has(> .stage-surface[data-layout="split-title"]) > footer {
+  border-color: transparent;
+}
+.stage:has(> .stage-surface[data-layout="split-title"]) > header > :first-child,
+.stage:has(> .stage-surface[data-layout="split-title"])
+  > footer
+  > :first-child {
+  color: var(--paper);
+  max-width: calc(var(--split-edge) - 2 * var(--split-gutter));
+  overflow-wrap: anywhere;
+}
+.stage > #stage-content[data-layout="split-title"] .stage-copy img {
+  margin-inline: 0;
+}
+.stage:has(> .stage-surface[data-layout="split-title"]) > header {
+  font: 500 calc(var(--slide-unit) * 1.15)/1.3 var(--body-font);
+  letter-spacing: 0.06em;
+}
+.stage:has(> .stage-surface[data-layout="split-title"]) #student-link {
+  color: var(--paper);
+}

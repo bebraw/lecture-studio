@@ -88,6 +88,12 @@ test("audience projection preserves only published fields and clones nested stat
   assert.equal(result.theme!.text, "#123456");
   assert.equal(result.build!.status, "ready");
   assert.deepEqual(audienceStage({}), {});
+  assert.deepEqual(
+    audienceStage({ title: "Read this", layout: "split-title" }),
+    {
+      title: "Read this",
+    },
+  );
 });
 
 test("audience demos require credential-free public HTTPS addresses", () => {

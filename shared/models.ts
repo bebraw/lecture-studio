@@ -34,7 +34,7 @@ export interface BuildState {
   outcome?: string | null;
 }
 export interface Stage {
-  layout?: "image-only";
+  layout?: "image-only" | "split-title";
   reveal?: RevealState;
   identity?: PresentationIdentity;
   webDemo?: WebDemo;
@@ -122,7 +122,7 @@ export interface Dependency {
   instructions: Record<string, string>;
 }
 export interface Step {
-  layout?: "image-only";
+  layout?: "image-only" | "split-title";
   reveals?: RevealDefinition;
   hideIdentity?: boolean;
   study?: {
