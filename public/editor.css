@@ -18,9 +18,24 @@
 }
 .editor #editing:not([hidden]) {
   display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(14rem, 2fr) minmax(18rem, 3fr);
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+  grid-template-areas: "slides canvas" "slides source";
   gap: 1rem;
   margin-top: 1rem;
+}
+.editor #editing > aside {
+  grid-area: slides;
+}
+.editor #editing > section {
+  grid-area: source;
+}
+.editor #editing > section[aria-label="Preview"] {
+  grid-area: canvas;
+}
+.editor #formatting {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
 }
 .editor #editing label {
   display: grid;
@@ -44,5 +59,6 @@
 @media (max-width: 55rem) {
   .editor #editing:not([hidden]) {
     grid-template-columns: 1fr;
+    grid-template-areas: "slides" "canvas" "source";
   }
 }

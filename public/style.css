@@ -2690,6 +2690,19 @@ blockquote {
   border: 0;
   transform-origin: top left;
 }
+.stage [data-visual-block]:hover,
+.stage [data-visual-block]:focus-visible,
+.stage [contenteditable]:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+.stage [data-visual-block] {
+  cursor: text;
+}
+.stage .ProseMirror {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
 .source-browser {
   width: min(1100px, 94vw);
   max-height: 92vh;

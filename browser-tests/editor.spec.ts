@@ -1,6 +1,49 @@
 import { expect, test } from "@playwright/test";
 import { fixture } from "../tests/fixture.ts";
 
+test("editing a list and a link on the slide leaves neighboring source blocks intact", async ({
+  page,
+}) => {
+  const { address, stop } = await fixture();
+  const before = "Keep _these exact delimiters_.\n\n";
+  const after =
+    "\n\n<!-- private marker -->\n\n| key | value |\n| --- | --- |\n| x | 1 |";
+  try {
+    await page.goto(address.origin + "/editor");
+    await page.locator("#file").setInputFiles({
+      name: "guide.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from(
+        "# Guide\n\n" + before + "- One\n- Two" + after + "\n",
+      ),
+    });
+    const projection = page.frameLocator("iframe");
+    await projection.getByText("Two", { exact: true }).click();
+    const rich = projection.getByRole("textbox", {
+      name: "Edit slide content",
+    });
+    await rich.press("End");
+    await rich.press("Enter");
+    await page.keyboard.type("Three");
+    await rich.getByText("Three", { exact: true }).dblclick();
+    page.once("dialog", (dialog) => {
+      void dialog.accept("https://example.org/three");
+    });
+    await page.getByRole("button", { name: "Link", exact: true }).click();
+    await expect(rich.locator("li").last().getByRole("link")).toHaveAttribute(
+      "href",
+      "https://example.org/three",
+    );
+    const value = await page.getByLabel("Slide Markdown").inputValue();
+    expect(value.startsWith(before)).toBe(true);
+    expect(value.endsWith(after)).toBe(true);
+    expect(value).toContain("[Three](https://example.org/three)");
+    await expect(projection.getByRole("table")).toBeVisible();
+  } finally {
+    await stop();
+  }
+});
+
 test("editing a repository deck saves only the chosen fields and refuses a stale save", async ({
   page,
 }) => {
@@ -36,6 +79,23 @@ test("editing a repository deck saves only the chosen fields and refuses a stale
     await page.getByLabel("Slide Markdown").fill("Revised **body**");
     const projection = page.frameLocator("iframe").locator("#stage-content");
     await expect(projection.locator("strong")).toHaveText("body");
+    const slideTitle = projection.getByLabel("Edit slide title");
+    await slideTitle.fill("Edited on slide");
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+      "Edited on slide",
+    );
+    await projection.locator("p").click();
+    const rich = projection.getByRole("textbox", {
+      name: "Edit slide content",
+    });
+    await rich.press("End");
+    // At the end of the bold run, explicitly return to plain text.
+    await rich.press("ControlOrMeta+b");
+    await rich.press("Space");
+    await page.keyboard.type("today");
+    for (const _ of "today") await rich.press("Shift+ArrowLeft");
+    await page.getByRole("button", { name: "Italic" }).click();
+    await expect(rich.locator("em")).toHaveText("today");
     await expect(page.locator("iframe")).toHaveCSS("width", "1920px");
     await expect(projection).not.toContainText("Private note");
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -49,7 +109,8 @@ test("editing a repository deck saves only the chosen fields and refuses a stale
     ).toBe(
       source
         .replace("Print only\r\n", "Print only\r\nlayout: split-title\r\n")
-        .replace("First body", "Revised **body**"),
+        .replace("Slide: One", "Slide: Edited on slide")
+        .replace("First body", "Revised **body** *today*"),
     );
     await page.getByLabel("Title", { exact: true }).fill("Renamed");
     await page.evaluate(async () => {

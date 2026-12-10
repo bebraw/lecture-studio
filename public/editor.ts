@@ -6,6 +6,12 @@ import {
   type EditableSlide,
 } from "../shared/editable-deck.ts";
 import { renderSlidePreview } from "./slide-preview.ts";
+import {
+  attachVisualEditing,
+  formatSelection,
+  visualBody,
+} from "./visual-editing.ts";
+import type { EditorView } from "prosemirror-view";
 
 type WritableFile = FileSystemFileHandle & {
   createWritable(options: {
@@ -32,6 +38,15 @@ const notes = find<HTMLTextAreaElement>("notes");
 const status = find("status");
 const save = find<HTMLButtonElement>("save-file");
 const download = find<HTMLButtonElement>("download");
+const formatting = find<HTMLFieldSetElement>("formatting");
+let activeView: EditorView | undefined;
+for (const format of ["strong", "em", "link"] as const) {
+  const button = find<HTMLButtonElement>("format-" + format);
+  button.onmousedown = (e) => e.preventDefault();
+  button.onclick = () => {
+    if (activeView) formatSelection(activeView, format, markdown);
+  };
+}
 let folder: Folder | undefined;
 let fileHandle: WritableFile | undefined;
 let deck: Deck | undefined;
@@ -92,6 +107,7 @@ window.addEventListener("beforeunload", (e) => {
 });
 async function busy(action: () => Promise<void>) {
   workspace.disabled = true;
+  find("preview").inert = true;
   try {
     await action();
   } catch (e) {
@@ -102,20 +118,43 @@ async function busy(action: () => Promise<void>) {
           : "Could not complete the file operation.";
   } finally {
     workspace.disabled = false;
+    find("preview").inert = false;
   }
 }
 function preview() {
   if (!deck) return;
   const selectedLayout = layout.value;
-  renderSlidePreview(find("preview"), {
-    title: title.value,
-    html: markdown.render(body.value.replace(/<!--[\s\S]*?-->/g, "")),
-    mode: "material",
-    theme: deck.theme,
-    ...(selectedLayout === "split-title" || selectedLayout === "image-only"
-      ? { layout: selectedLayout }
-      : {}),
-  });
+  const visual = visualBody(markdown, body.value);
+  renderSlidePreview(
+    find("preview"),
+    {
+      title: title.value,
+      html: visual.html,
+      mode: "material",
+      theme: deck.theme,
+      ...(selectedLayout === "split-title" || selectedLayout === "image-only"
+        ? { layout: selectedLayout }
+        : {}),
+    },
+    (host) =>
+      attachVisualEditing(host, visual, {
+        title: !!deck?.slides[selected]?.title,
+        changeTitle(value) {
+          title.value = value;
+          recordChange("title");
+        },
+        changeBody(value) {
+          body.value = value;
+          recordChange("body");
+        },
+        focus(view) {
+          activeView = view;
+          formatting.disabled = !view;
+          find<HTMLButtonElement>("format-link").disabled =
+            !view || view.state.selection.empty;
+        },
+      }),
+  );
   save.disabled = !fileHandle || !changes.size;
 }
 const controls = { title, body, layout, notes };
@@ -130,15 +169,19 @@ function selectSlide(index: number) {
   }
   preview();
 }
+function recordChange(name: keyof EditableSlide) {
+  const part = deck!.slides[selected]![name]!;
+  const value = controls[name].value;
+  if (value === part.value) changes.delete(part);
+  else changes.set(part, value);
+  if (name === "title")
+    list.options[selected]!.text = `${selected + 1}. ${value}`;
+  status.textContent = changes.size ? "Unsaved edits" : filename;
+  save.disabled = !fileHandle || !changes.size;
+}
 for (const name of Object.keys(controls) as (keyof EditableSlide)[]) {
   controls[name].oninput = () => {
-    const part = deck!.slides[selected]![name]!;
-    const value = controls[name].value;
-    if (value === part.value) changes.delete(part);
-    else changes.set(part, value);
-    if (name === "title")
-      list.options[selected]!.text = `${selected + 1}. ${value}`;
-    status.textContent = changes.size ? "Unsaved edits" : filename;
+    recordChange(name);
     preview();
   };
 }

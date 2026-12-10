@@ -107,6 +107,13 @@ private and unsaved as you move between slides. If the file changed on disk,
 download your copy before reopening. Browsers without the folder picker can
 open a single file and download the edited Markdown.
 
+Click a title, paragraph, heading or list in the slide itself to type in place.
+Select body text for **Bold**, **Italic** or **Link**; standard bold, italic and
+undo shortcuts work within the active block. The Markdown field shows the same
+draft. Tables, image-only artwork, custom directives and other unsupported
+blocks stay in Markdown. Saving edits one block at a time preserves the source
+outside the blocks you changed.
+
 The preview uses Studio's stage viewport for text and layouts; folder mode also
 loads relative images. Use rehearsal for interactive demos and the publication
 export for handout overrides. Marp decks and Markdown guides are editable in
