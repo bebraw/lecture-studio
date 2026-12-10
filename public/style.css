@@ -2676,12 +2676,12 @@ blockquote {
 .stage .stage-copy:has(> p + p):not(:has(blockquote)) img {
   max-height: 48vh;
 }
-.desk .slide-preview-host {
+:is(.desk, .editor) .slide-preview-host {
   position: relative;
   overflow: hidden;
   padding: 0 !important;
 }
-.desk .slide-preview-host > .slide-preview-frame {
+:is(.desk, .editor) .slide-preview-host > .slide-preview-frame {
   position: absolute;
   width: 1920px;
   height: 1080px;
@@ -2689,6 +2689,19 @@ blockquote {
   min-height: 0;
   border: 0;
   transform-origin: top left;
+}
+.stage [data-visual-block]:hover,
+.stage [data-visual-block]:focus-visible,
+.stage [contenteditable]:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+.stage [data-visual-block] {
+  cursor: text;
+}
+.stage .ProseMirror {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 .source-browser {
   width: min(1100px, 94vw);
