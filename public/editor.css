@@ -1,0 +1,48 @@
+.editor {
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: 1.5rem;
+}
+.editor header {
+  margin-bottom: 1rem;
+}
+.editor fieldset {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  min-width: 0;
+}
+.editor label {
+  display: inline-grid;
+  gap: 0.3rem;
+  margin: 0.4rem;
+}
+.editor #editing:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(14rem, 2fr) minmax(18rem, 3fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.editor #editing label {
+  display: grid;
+}
+.editor #editing label[hidden] {
+  display: none;
+}
+.editor :is(select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.editor textarea {
+  resize: vertical;
+}
+.editor #preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+@media (max-width: 55rem) {
+  .editor #editing:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+}

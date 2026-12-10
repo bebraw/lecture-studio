@@ -1441,6 +1441,9 @@ export function createStudio({
       const staticFiles: Record<string, string> = {
         "/": "desk.html",
         "/desk": "desk.html",
+        "/editor": "editor.html",
+        "/editor.css": "editor.css",
+        "/editor.mjs": "editor.mjs",
         "/stage": "stage.html",
         "/hypotheses": "hypotheses.html",
         "/slides": "slides.html",

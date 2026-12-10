@@ -99,6 +99,20 @@ Codex CLI **0.153.4** is confirmed working by the lecturer. This is a tested ver
 
 ## Prepare and Present
 
+For repository decks, choose **Edit local decks** on the private desk (or open
+`/editor`). In desktop Chrome or Edge, **Open slides folder** lists the Markdown
+files in that directory. Select a deck and slide, edit the title, Markdown,
+Studio layout or private notes, then **Save** to the selected file. Edits remain
+private and unsaved as you move between slides. If the file changed on disk,
+download your copy before reopening. Browsers without the folder picker can
+open a single file and download the edited Markdown.
+
+The preview uses Studio's stage viewport for text and layouts; folder mode also
+loads relative images. Use rehearsal for interactive demos and the publication
+export for handout overrides. Marp decks and Markdown guides are editable in
+their original formats; their preview is approximate. The editor does not
+change the loaded presentation or publish anything.
+
 Author the full lecture in Obsidian using the [Markdown + YAML authoring guide and complete type reference](docs/obsidian-authoring.md).
 Self-contained HTML demos can sit beside the note and use `demo: ./example.html` on a material slide. See the [interactive demo guide](docs/interactive-demos.md) for synchronized lecturer controls, public audience mirroring, and a working Amdahl's law example. Deploy the updated audience Worker to enable the `web-demo-mirroring` capability.
 The presentation menu offers **Edit in Obsidian**, **Reload from Obsidian**,

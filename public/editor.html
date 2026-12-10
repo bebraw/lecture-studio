@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deck editor · Lecture Studio</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/editor.css" />
+  </head>
+  <body class="editor">
+    <header>
+      <h1>Deck editor</h1>
+      <p>Edit local Markdown and preview it privately.</p>
+    </header>
+    <main>
+      <fieldset id="workspace">
+        <legend>Local sources</legend>
+        <button id="folder">Open slides folder</button>
+        <label
+          >Or open a file (download edits)
+          <input type="file" id="file" accept=".md,.markdown"
+        /></label>
+        <label
+          >Deck
+          <select id="deck" disabled></select
+        ></label>
+        <button id="save-file" disabled>Save</button>
+        <button id="download" disabled>Download copy</button>
+        <div id="editing" hidden>
+          <aside>
+            <label
+              >Slides
+              <select id="slides" size="12"></select
+            ></label>
+          </aside>
+          <section>
+            <label>Title <input id="title" /></label>
+            <label
+              >Layout
+              <select id="layout">
+                <option value="">Default</option>
+                <option value="split-title">Split title</option>
+                <option value="image-only">Image only</option>
+              </select></label
+            >
+            <label
+              >Slide Markdown <textarea id="body" rows="10"></textarea>
+            </label>
+            <label
+              >Private speaker notes <textarea id="notes" rows="5"></textarea>
+            </label>
+          </section>
+          <section aria-label="Preview">
+            <h2>Slide preview</h2>
+            <div id="preview"></div>
+            <p>
+              Text and layout preview. Interactive demos, publication overrides
+              and project-specific includes require the normal renderer.
+            </p>
+          </section>
+        </div>
+      </fieldset>
+      <p role="status" id="status"></p>
+    </main>
+    <script type="module" src="/editor.mjs"></script>
+  </body>
+</html>
