@@ -53,7 +53,6 @@ markdown.renderer.rules.link_open = () => "<u>";
 markdown.renderer.rules.link_close = () => "</u>";
 
 async function loadImages(source: string, dir?: Folder) {
-  for (const url of images.values()) URL.revokeObjectURL(url);
   images.clear();
   if (!dir) return;
   for (const match of source.matchAll(/!\[[^\]]*\]\(([^()\s]+)\)/g)) {
@@ -70,7 +69,17 @@ async function loadImages(source: string, dir?: Folder) {
       for (const name of parts.slice(0, -1))
         parent = await parent.getDirectoryHandle(name);
       const handle = await parent.getFileHandle(parts.at(-1)!);
-      images.set(path, URL.createObjectURL(await handle.getFile()));
+      const file = await handle.getFile();
+      const reader = new FileReader();
+      const url = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error("Could not read the image as a data URL."));
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      images.set(path, url);
     } catch {
       /* Missing images retain their alt text. */
     }
