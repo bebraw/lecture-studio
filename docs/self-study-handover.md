@@ -4,6 +4,8 @@ Lecture Studio can export a reviewed collection of presentations as an independe
 
 ## Standalone exporter
 
+The generated package sets `"private": true` to prevent npm publication. The book pins a Studio commit and builds the package from source. Revisit registry distribution if a second independent consumer needs it.
+
 After `npm ci --ignore-scripts`, run `npm run package:study -- ./study-package` with a new directory, then `npm pack ./study-package`. Install the tarball in the consuming project with `npm install --ignore-scripts /path/to/bebraw-study-exporter-0.1.0.tgz`. Node 24+ runs the package without a Studio checkout or server. Packaging builds the learner runtime, including Mermaid, once.
 
 Run `npx export-study course.json new-output` or use the same API:

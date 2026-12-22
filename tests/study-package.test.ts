@@ -33,6 +33,11 @@ test("packed CLI and API export the same course without Studio dependencies", as
     { cwd },
   );
   await rm(join(cwd, "package"), { recursive: true });
+  const manifest = await readFile(
+    join(cwd, "node_modules/@bebraw/study-exporter/package.json"),
+    "utf8",
+  );
+  assert.equal(JSON.parse(manifest).private, true);
   execFileSync(
     process.execPath,
     ["node_modules/.bin/export-study", config, "cli"],

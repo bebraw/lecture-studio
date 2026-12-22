@@ -58,6 +58,7 @@ await writeFile(
   JSON.stringify(
     {
       name: "@bebraw/study-exporter",
+      private: true,
       version: "0.1.0",
       type: "module",
       engines: { node: ">=24" },
