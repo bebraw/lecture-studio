@@ -40,10 +40,12 @@ export function renderMarkdown(
   value: unknown,
   {
     allowRemoteImages = false,
+    studyLinks = false,
     imageSources = {},
     reveals,
   }: {
     allowRemoteImages?: boolean | undefined;
+    studyLinks?: boolean;
     imageSources?: Record<string, string>;
     reveals?: RevealDefinition | undefined;
   } = {},
@@ -103,6 +105,7 @@ export function renderMarkdown(
       .join("");
   };
   md.validateLink = (url) =>
+    (studyLinks && /^(?:\/(?![/\\])|\.\.\/)/.test(url)) ||
     /^\.\//.test(url) ||
     /^https:\/\//i.test(url) ||
     /^\/lecture-assets\/[a-z0-9-]+\.(jpg|png|gif)$/.test(url);

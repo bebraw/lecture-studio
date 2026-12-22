@@ -15,6 +15,33 @@ import { studySteps, exportStudy } from "../lib/study-export.ts";
 import { parsePresentation, authoringMarkdown } from "../lib/presentation.ts";
 import { sections } from "../lib/material.ts";
 
+test("study readings allow site and parent paths without accepting other origins or schemes implicitly", async () => {
+  const deck = parsePresentation(
+    sections(await readFile("examples/demos/scalability-study.md", "utf8")),
+  );
+  const allowed = [
+    "/",
+    "/chapters/benchmarking/",
+    "../scalability/index.html",
+    "./local",
+    "https://example.org/",
+  ];
+  const denied = [
+    "//example.org",
+    "javascript:alert(1)",
+    "data:text/html,test",
+    "file:///tmp/test",
+  ];
+  deck.steps[0]!.body = [...allowed, ...denied]
+    .map((url) => `[read](${url})`)
+    .join(" ");
+  const html = studySteps(deck)[0]!.html;
+  assert.deepEqual(
+    [...html.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]),
+    allowed,
+  );
+});
+
 test("study metadata round-trips, and the public allowlist omits private and classroom fields", async () => {
   const deck = parsePresentation(
     sections(await readFile("examples/demos/scalability-study.md", "utf8")),

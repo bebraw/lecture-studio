@@ -2,6 +2,19 @@
 
 Lecture Studio can export a reviewed collection of presentations as an independent static learning site. This is the foundation for an experiment on scalableweb.dev, not an automatic publication of the nine university lectures.
 
+## Standalone exporter
+
+After `npm ci --ignore-scripts`, run `npm run package:study -- ./study-package` with a new directory, then `npm pack ./study-package`. Install the tarball in the consuming project with `npm install --ignore-scripts /path/to/bebraw-study-exporter-0.1.0.tgz`. Node 24+ runs the package without a Studio checkout or server. Packaging builds the learner runtime, including Mermaid, once.
+
+Run `npx export-study course.json new-output` or use the same API:
+
+```js
+import { exportStudy } from "@bebraw/study-exporter";
+const course = await exportStudy("course.json", "new-output");
+```
+
+In study Markdown, use `../other/index.html` for a sibling module, `/` for the host root and `/chapters/example/` for a site page. Root-relative links require that host layout. Use `./` or `../` for paths that move with the export.
+
 ## Try the pilot
 
 From the Lecture Studio checkout:
@@ -126,4 +139,4 @@ Demo posters render in `.demo-poster`. The runtime sets `data-demo-status` on `.
 
 After pinning the fixed exporter, remove the downstream document-repair adapter (and its dedicated parse5 dependency if unused elsewhere), the alt-text-based poster hiding rule, and the empty-host CSS workaround. Preserve the host's CSP, JavaScript MIME types, and cache revalidation. Regenerate the complete bundle and rerun HTML validation, unit tests, and browser checks. Demo revisions include the generated bridge/document, so wrapper changes also invalidate stale learner state.
 
-A standalone exporter npm package remains a separate enhancement. It should expose the CLI and export API with a bundled learner runtime, styles, Mermaid, and packaged assets, without Studio's development tools or backend configuration. Verify it in a clean consumer while retaining deterministic revisions, exclusions, and refusal to overwrite existing output.
+The [package test](../tests/study-package.test.ts) installs the tarball offline and checks CLI and API output, deterministic revisions, exclusions, and refusal to overwrite existing output.

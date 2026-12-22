@@ -20,10 +20,10 @@ import {
 } from "node:fs/promises";
 import { dirname, resolve, relative, sep, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { writeStudyAssets } from "./study-assets.ts";
 import * as v from "valibot";
 import { parsePresentation } from "./presentation.ts";
-import { renderMarkdown, sections } from "./material.ts";
+import { renderMarkdown as markdown, sections } from "./material.ts";
 import { demoDocument } from "./web-demos.ts";
 import type { PresentationDefinition } from "../shared/models.ts";
 import type { StudyModule, StudyStep, StudyCourse } from "../shared/study.ts";
@@ -56,6 +56,13 @@ const escape = (value: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+function renderMarkdown(
+  value: unknown,
+  options: Parameters<typeof markdown>[1],
+) {
+  return markdown(value, { ...options, studyLinks: true });
+}
+
 export function studySteps(deck: PresentationDefinition): StudyStep[] {
   return deck.steps
     .filter((step) => !step.study?.exclude)
@@ -305,30 +312,7 @@ export async function exportStudy(configPath: string, outputPath: string) {
         steps: steps.length,
       });
     }
-    await mkdir(join(temporary, "assets"), { recursive: true });
-    await build({
-      entryPoints: [join(root, "public/study.ts")],
-      outdir: join(temporary, "assets"),
-      bundle: true,
-      splitting: true,
-      format: "esm",
-      platform: "browser",
-      target: "es2022",
-      minify: true,
-      outExtension: { ".js": ".mjs" },
-    });
-    await copyFile(
-      join(root, "public/study.css"),
-      join(temporary, "assets/study.css"),
-    );
-    await copyFile(
-      join(root, "public/identity.css"),
-      join(temporary, "assets/identity.css"),
-    );
-    await copyFile(
-      join(root, "public/reveals.css"),
-      join(temporary, "assets/reveals.css"),
-    );
+    await writeStudyAssets(root, join(temporary, "assets"));
     await writeFile(join(temporary, "course.json"), json(course));
     await writeFile(join(temporary, "index.html"), coursePage(course));
     await rename(temporary, output);
